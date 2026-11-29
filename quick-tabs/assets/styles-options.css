@@ -25,66 +25,173 @@ ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
+:root {
+  color-scheme: light dark;
+  --qt-bg: #f6f8fc;
+  --qt-card: #ffffff;
+  --qt-fg: #1f1f1f;
+  --qt-muted: #5f6368;
+  --qt-border: #dadce0;
+  --qt-accent: #1a73e8;
+  --qt-accent-fg: #ffffff;
+  --qt-input-bg: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --qt-bg: #202124;
+    --qt-card: #292a2d;
+    --qt-fg: #e8eaed;
+    --qt-muted: #9aa0a6;
+    --qt-border: #3c4043;
+    --qt-accent: #8ab4f8;
+    --qt-accent-fg: #202124;
+    --qt-input-bg: #202124;
+  }
+}
+
 body {
-  margin: 10px 10% 20px 10%;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 24px 24px 40px;
+  font-size: 13px;
+  line-height: 1.5;
+  background: var(--qt-bg);
+  color: var(--qt-fg);
+}
+
+a {
+  color: var(--qt-accent);
+}
+
+div.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
 }
 
 div.header img {
-  float: left;
+  float: none;
 }
 
 div.header h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 500;
   line-height: 32px;
-  vertical-align: bottom;
-  margin-left: 40px;
 }
 
 tr {
-  font-size: 12px;
+  font-size: 13px;
   vertical-align: middle;
 }
 
+td {
+  padding: 2px 4px;
+}
+
 fieldset {
-  border-style: dotted;
-  border-color: lightgray;
-  margin-top: 5px;
-  margin-bottom: 10px;
+  margin: 16px 0;
+  padding: 12px 20px 16px;
+  border: 1px solid var(--qt-border);
+  border-radius: 8px;
+  background: var(--qt-card);
+}
+
+legend {
+  padding: 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+input[type="text"], textarea, select {
+  box-sizing: border-box;
+  padding: 5px 8px;
+  border: 1px solid var(--qt-border);
+  border-radius: 4px;
+  font: inherit;
+  color: var(--qt-fg);
+  background: var(--qt-input-bg);
+}
+
+textarea {
+  font-family: ui-monospace, Consolas, Menlo, monospace;
+  font-size: 12px;
+}
+
+input[type="text"]:focus, textarea:focus, select:focus {
+  outline: 2px solid var(--qt-accent);
+  outline-offset: -1px;
+  border-color: transparent;
+}
+
+input[type="checkbox"], input[type="radio"] {
+  accent-color: var(--qt-accent);
+}
+
+code {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: var(--qt-bg);
+}
+
+/* flat buttons instead of the gradient image buttons in styles.css */
+.btn, .btn span, .btn span span {
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.btn {
+  padding: 8px 18px;
+  border-radius: 4px;
+  font: 500 13px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--qt-accent-fg);
+  background: var(--qt-accent);
+}
+
+.btn:hover, .btn:focus {
+  filter: brightness(1.08);
+  color: var(--qt-accent-fg);
+}
+
+.btn:hover span, .btn:hover span span, .btn:focus span, .btn:focus span span {
+  color: var(--qt-accent-fg);
 }
 
 .footnote {
-  font-size: 10px;
-  margin-top: 25px;
+  font-size: 11px;
+  margin-top: 20px;
+  color: var(--qt-muted);
 }
 
 .alert {
-  color: black;
-  background-color: #FFF9D2;
-  border: 1px solid #FE8;
-  border-bottom-left-radius: 3px 3px;
-  border-bottom-right-radius: 3px 3px;
-  border-top-left-radius: 3px 3px;
-  border-top-right-radius: 3px 3px;
+  color: #3c2f00;
+  background-color: #fff6d6;
+  border: 1px solid #f5d77a;
+  border-radius: 6px;
   margin: 10px 20% 20px 20%;
-  padding: 0.3em 3em;
+  padding: 0.4em 3em;
   text-align: center;
   opacity: 0;
 }
 
 .shortcutAlert {
   color: #ffffff;
-  background-color: #dc503e;
-  border: 1px solid #c02522;
-  border-bottom-left-radius: 3px 3px;
-  border-bottom-right-radius: 3px 3px;
-  border-top-left-radius: 3px 3px;
-  border-top-right-radius: 3px 3px;
+  background-color: #d93025;
+  border-radius: 6px;
   margin: 10px 20% 20px 20%;
-  padding: 0.3em 3em;
+  padding: 0.4em 1.5em 1em;
   display: none;
   opacity: 0;
 }
 
-.checkboxRow {
-  padding-left: 1em
+.shortcutAlert .btn {
+  color: #d93025;
+  background: #ffffff;
 }
 
+.checkboxRow {
+  padding-left: 1em;
+}

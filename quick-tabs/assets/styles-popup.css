@@ -25,23 +25,76 @@ ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
+/*
+ * Colours are CSS variables so custom CSS (options page) and the 3rd party themes can override them
+ * in one place, e.g. :root { --qt-accent: #ff8732; }. Dark values follow the browser/OS colour scheme.
+ */
+:root {
+  color-scheme: light dark;
+  --qt-bg: #ffffff;
+  --qt-fg: #1f1f1f;
+  --qt-muted: #5f6368;
+  --qt-border: rgba(0, 0, 0, 0.08);
+  --qt-hover: rgba(0, 0, 0, 0.05);
+  --qt-accent: #1a73e8;
+  --qt-accent-fg: #ffffff;
+  --qt-accent-muted: rgba(255, 255, 255, 0.8);
+  --qt-separator-bg: #f6f8fc;
+  --qt-scrollbar: rgba(0, 0, 0, 0.25);
+  --qt-icon-filter: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --qt-bg: #202124;
+    --qt-fg: #e8eaed;
+    --qt-muted: #9aa0a6;
+    --qt-border: rgba(255, 255, 255, 0.08);
+    --qt-hover: rgba(255, 255, 255, 0.07);
+    --qt-accent: #2b63c4;
+    --qt-separator-bg: #292a2d;
+    --qt-scrollbar: rgba(255, 255, 255, 0.28);
+    --qt-icon-filter: invert(0.9);
+  }
+}
+
+html {
+  background: var(--qt-bg);
+  scrollbar-width: thin;
+  scrollbar-color: var(--qt-scrollbar) transparent;
+}
+
 body {
-  width: 360px;
+  width: 400px;
   height: 100%;
   overflow: hidden;
   overflow-y: auto;
-  line-height: 1.25;
+  line-height: 1.3;
+  background: var(--qt-bg);
+  color: var(--qt-fg);
 }
 
 .qs_input {
-  font-size: 12px;
-  font-family: "Lucida Grande", Lucida, Verdana, sans-serif;
-  padding: 8px 5px 7px 5px;
+  box-sizing: border-box;
+  font: 14px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  padding: 11px 12px 10px 36px;
   margin: 0;
   width: 100%;
   outline: none;
   border: none;
-  border-bottom: 1px solid #4285f4;
+  border-bottom: 1px solid var(--qt-border);
+  color: var(--qt-fg);
+  background: var(--qt-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2380868b' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='6.8' cy='6.8' r='4.8'/%3E%3Cpath d='M10.4 10.4 14 14'/%3E%3C/svg%3E") no-repeat 12px center;
+  background-size: 14px 14px;
+}
+
+.qs_input::placeholder {
+  color: var(--qt-muted);
+}
+
+.qs_input:focus {
+  border-bottom-color: var(--qt-accent);
+  box-shadow: inset 0 -1px 0 var(--qt-accent);
 }
 
 #tools {
@@ -50,53 +103,76 @@ body {
 
 .noresult {
   text-align: center;
-  padding: 25px;
-  font-size: 16px;
-  font-family: "Lucida Grande", Lucida, Verdana, sans-serif;
-  color: #200772;
+  padding: 28px 16px;
+  font-size: 14px;
+  color: var(--qt-muted);
 }
 
 div.template {
   width: 100%;
-  position:relative;
-  top:0;
+  position: relative;
+  top: 0;
 }
 
 b {
-  font-weight: bold;
+  font-weight: 600;
+  color: var(--qt-accent);
   text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .withfocus b {
-  color:white;
+  color: var(--qt-accent-fg);
 }
 
-.item:hover b {
-  color:white;
+div.content {
+  outline: 0;
+  margin: 0;
+  padding: 4px 6px;
+  overflow: auto;
+  overflow-x: hidden;
 }
 
 .item {
-  padding-top: 1px;
-  padding-bottom: 1px;
-  clear:both;
-  height: 30px;
+  display: flex;
+  align-items: center;
+  height: 40px; /* content-box: padding added by custom CSS grows the row instead of clipping it */
+  padding: 0 4px;
+  border-radius: 6px;
   cursor: pointer;
-  border-bottom: 1px solid rgba(0,0,0,0.07);
 }
 
 .item > div:last-child {
-    height: 100%;
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 div.tabimage {
-	float: left;
+  float: left; /* ignored by the flex layout, keeps themes that make .item a float/inline box working */
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 100%;
+  margin-right: 6px;
 }
 
 div.tabimage img {
-  vertical-align: middle;
-  padding: 4px 4px 3px 4px;
-  margin: 3px 5px 0 5px;
+  display: block;
+  padding: 0;
+  margin: 0;
   border-radius: 3px;
+}
+
+img[src$="noisy.png"],
+img[src$="history.png"] {
+  filter: var(--qt-icon-filter);
 }
 
 div.hideicon img {
@@ -105,36 +181,55 @@ div.hideicon img {
 
 div.hideicon {
   width: 4px;
-  height: 25px;
+}
+
+/* positioned with a more specific selector so themes that restyle the button keep it on the right */
+.item > div > div.close,
+.item > div > div.remove {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+div.close, div.remove {
+  display: none;
+  height: 100%;
+  width: 30px;
+  background: url(close.png) no-repeat center center;
+  background-size: 11px 11px;
+  border-radius: 6px;
+  filter: brightness(0.5);
+  opacity: 0.8;
+  cursor: pointer;
 }
 
 div.open:hover div.close,
 div.withfocus.open div.close,
 div.bookmark:hover div.remove,
 div.withfocus.bookmark div.remove {
-  display: inline;
-  float: right;
-  color: white;
+  display: block;
 }
 
-div.close, div.remove{
-  background: url(close.png) no-repeat;
-  background-size: 12px 12px;
-  background-position: center center;
-  display: none;
-  height: 100%;
-  width: 30px;
-  cursor: pointer;
-  opacity: .7;
+div.withfocus div.close,
+div.withfocus div.remove {
+  filter: none;
 }
 
-div.close:hover {
+div.close:hover, div.remove:hover {
   opacity: 1;
+  background-color: var(--qt-hover);
+}
+
+div.open:hover div.title, div.withfocus.open div.title,
+div.open:hover div.url, div.withfocus.open div.url,
+div.bookmark:hover div.title, div.withfocus.bookmark div.title,
+div.bookmark:hover div.url, div.withfocus.bookmark div.url {
+  padding-right: 30px;
 }
 
 div.title {
-  padding-top: 2px;
-  color: #212121;
+  font-size: 13px;
+  color: var(--qt-fg);
 }
 
 div.title, div.url {
@@ -143,90 +238,74 @@ div.title, div.url {
   white-space: nowrap;
 }
 
+div.url {
+  display: block;
+  margin-top: 1px;
+  font-size: 11px;
+  color: var(--qt-muted);
+}
+
 div.closed div.tabimage {
-  opacity: .4;
+  opacity: .5;
 }
 
 div.closed div.title {
-  color: gray;
+  color: var(--qt-muted);
 }
 
-div.content {
-  outline: 0;
-  margin: 0 0 0 0;
-  padding: 0;
-  overflow: auto;
-  overflow-x: hidden;
-}
-
-.item:hover, .item:hover div.title, div.closed.item:hover div.title,
-.item:hover div.url {
-  background-color: #ff8732;
-  color: white;
-}
-
-.withfocus:hover, .withfocus:hover div.title, div.closed.withfocus:hover div.title,
-.withfocus:hover div.url,
-.withfocus, .withfocus div.title, div.closed.withfocus div.title,
-.withfocus div.url {
-  background-color: #4285f4;
-  color: white;
-}
-
-img {
-  padding-top: 4px;
-  background-color: white;
-}
-
-.nourl div.title {
-  line-height:25px;
-  vertical-align:middle;
+.item.nourl {
+  height: 32px;
 }
 
 .nourl div.url {
-  display:none;
+  display: none;
 }
 
-div.url {
-  display:block;
-  font-size: 9px;
-  color: #455A64;
+.item:hover {
+  background-color: var(--qt-hover);
+}
+
+.withfocus, .withfocus:hover {
+  background-color: var(--qt-accent);
+}
+
+.withfocus div.title, div.closed.withfocus div.title {
+  color: var(--qt-accent-fg);
+}
+
+.withfocus div.url {
+  color: var(--qt-accent-muted);
 }
 
 div.separator.big {
-  height: 30px;
-  color: #212121;
-  font-family: "Lucida Grande", Lucida, Verdana, sans-serif;
-  font-size: 13px;
-  text-align: center;
-  border-top: 1px solid rgba(0,0,0,0.07);
-  border-bottom: 1px solid rgba(0,0,0,0.07);
-  background: rgba(0,0,0,0.07);
-  padding-top: 2px;
-  margin-top: -1px;
+  margin: 6px 0 4px;
+  padding: 7px 14px 5px;
+  border-top: 1px solid var(--qt-border);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--qt-muted);
 }
 
-div.separator.big span {
-  display: inline-block;
-  vertical-align: middle;
-  padding-top: 5px;
-  border-width: 0;
+div.separator.big {
+  margin-left: -6px;
+  margin-right: -6px;
+}
+
+div.content > div > div.separator.big:first-child {
+  margin-top: 0;
+  border-top: none;
 }
 
 ::-webkit-scrollbar {
-  width: 2px;
-  height: 10px;
-  background-color: rgb(255, 255, 255);
+  width: 8px;
 }
 
-::-webkit-scrollbar:vertical {
-  border-color: transparent;
-}
-
-::-webkit-scrollbar-thumb:vertical {
-  -webkit-border-image: url(scrollbar.png) 12 0 12 0;
-  border-width: 12px 0;
-  min-height: 20px;
+::-webkit-scrollbar-thumb {
+  background: var(--qt-scrollbar);
+  border-radius: 4px;
 }
 
 /*
