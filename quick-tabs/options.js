@@ -68,6 +68,7 @@ $(document).ready(async function() {
   $('#show_favicons').attr('checked', Config.get(SHOW_FAVICONS));
   $('#show_pinned_tabs').attr('checked', Config.get(SHOW_PINNED_TABS));
   $('#tabs_in_window_order').attr('checked', Config.get(ORDER_TABS_IN_WINDOW_ORDER));
+  $('#group_tabs_by_window').attr('checked', Config.get(GROUP_TABS_BY_WINDOW));
   $('#tabs_by_url').attr('checked', Config.get(ORDER_TABS_BY_URL));
   $('#pageup_pagedown_skip_size').val(Config.get(PAGEUP_PAGEDOWN_SKIP_SIZE));
   $('#move_left_on_switch').attr('checked', Config.get(MOVE_LEFT_ON_SWITCH));
@@ -112,6 +113,7 @@ $(document).ready(async function() {
     Config.set(SHOW_FAVICONS, $('#show_favicons').is(':checked'));
     Config.set(SHOW_PINNED_TABS, $('#show_pinned_tabs').is(':checked'));
     Config.set(ORDER_TABS_IN_WINDOW_ORDER, $('#tabs_in_window_order').is(':checked'));
+    Config.set(GROUP_TABS_BY_WINDOW, $('#group_tabs_by_window').is(':checked'));
     Config.set(ORDER_TABS_BY_URL, $('#tabs_by_url').is(':checked'));
     Config.set(AUTO_SEARCH_BOOKMARKS, $('#auto_search_bookmarks').is(':checked'));
     Config.set(INCLUDE_DEV_TOOLS, $('#show_dev_tools').is(':checked'));

@@ -8,6 +8,7 @@ const CLOSED_TABS_LIST_SAVE = 'closed_tabs_list_save';
 const CUSTOM_CSS = 'custom_css';
 const DEBOUNCE_DELAY = 'debounce_delay';
 const DEBUG = 'debug';
+const GROUP_TABS_BY_WINDOW = 'group_tabs_by_window';
 const HISTORY_FILTER = 'history_filter';
 const INCLUDE_DEV_TOOLS = 'include_dev_tools';
 const INSTALLED_AT = 'installed_at';
