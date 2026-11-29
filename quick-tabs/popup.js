@@ -406,6 +406,19 @@ $(document).ready(async function() {
     }
   });
 
+  // clear (x) and options (gear) buttons next to the search box
+  let updateClearButton = function() {
+    $('#clear_search').prop('hidden', $('#searchbox').val().length === 0);
+  };
+  $('#searchbox').on('input keyup', updateClearButton);
+  $('#clear_search').on('click', function() {
+    $('#searchbox').val('').focus().trigger('keyup');
+  });
+  $('#open_options').on('click', function() {
+    chrome.runtime.openOptionsPage();
+    closeWindow();
+  });
+
   /**
    * Try to fetch the last search string.
    * If present, use it to render only matched tabs list
@@ -414,6 +427,7 @@ $(document).ready(async function() {
   var lastSearch = Config.get(LAST_SEARCHED_STR);
   if (Config.get(RESTORE_LAST_SEARCHED_STR) && typeof lastSearch !== "undefined" && lastSearch.length > 0) {
     $("#searchbox").val(lastSearch).select();
+    updateClearButton();
     performQuery(lastSearch, function(results) {
       renderTabsExceptCurrent(results, 100);
     });
