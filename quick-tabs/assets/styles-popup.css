@@ -35,7 +35,9 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
   --qt-fg: #1f1f1f;
   --qt-muted: #5f6368;
   --qt-border: rgba(0, 0, 0, 0.08);
-  --qt-hover: rgba(0, 0, 0, 0.05);
+  --qt-hover: rgba(0, 0, 0, 0.06);
+  --qt-stripe: rgba(0, 0, 0, 0.035);
+  --qt-row-line: rgba(0, 0, 0, 0.07);
   --qt-accent: #1a73e8;
   --qt-accent-fg: #ffffff;
   --qt-accent-muted: rgba(255, 255, 255, 0.8);
@@ -50,7 +52,9 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     --qt-fg: #e8eaed;
     --qt-muted: #9aa0a6;
     --qt-border: rgba(255, 255, 255, 0.08);
-    --qt-hover: rgba(255, 255, 255, 0.07);
+    --qt-hover: rgba(255, 255, 255, 0.08);
+    --qt-stripe: rgba(255, 255, 255, 0.035);
+    --qt-row-line: rgba(255, 255, 255, 0.07);
     --qt-accent: #2b63c4;
     --qt-separator-bg: #292a2d;
     --qt-scrollbar: rgba(255, 255, 255, 0.28);
@@ -115,7 +119,7 @@ div.template {
 }
 
 b {
-  font-weight: 600;
+  font-weight: 700;
   color: var(--qt-accent);
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -128,7 +132,7 @@ b {
 div.content {
   outline: 0;
   margin: 0;
-  padding: 4px 6px;
+  padding: 0;
   overflow: auto;
   overflow-x: hidden;
 }
@@ -137,9 +141,14 @@ div.content {
   display: flex;
   align-items: center;
   height: 40px; /* content-box: padding added by custom CSS grows the row instead of clipping it */
-  padding: 0 4px;
-  border-radius: 6px;
+  padding: 0 10px 0 8px;
+  border-bottom: 1px solid var(--qt-row-line);
   cursor: pointer;
+}
+
+/* alternate row shading, hover and focus colours take over */
+.item:nth-child(even of .item):not(:hover):not(.withfocus) {
+  background-color: var(--qt-stripe);
 }
 
 .item > div:last-child {
@@ -229,6 +238,7 @@ div.bookmark:hover div.url, div.withfocus.bookmark div.url {
 
 div.title {
   font-size: 13px;
+  font-weight: 600;
   color: var(--qt-fg);
 }
 
@@ -250,6 +260,7 @@ div.closed div.tabimage {
 }
 
 div.closed div.title {
+  font-weight: 500;
   color: var(--qt-muted);
 }
 
@@ -278,25 +289,16 @@ div.closed div.title {
 }
 
 div.separator.big {
-  margin: 6px 0 4px;
-  padding: 7px 14px 5px;
-  border-top: 1px solid var(--qt-border);
+  margin: 0;
+  padding: 10px 14px 6px;
+  border-bottom: 1px solid var(--qt-row-line);
+  background: var(--qt-separator-bg);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   text-align: left;
   color: var(--qt-muted);
-}
-
-div.separator.big {
-  margin-left: -6px;
-  margin-right: -6px;
-}
-
-div.content > div > div.separator.big:first-child {
-  margin-top: 0;
-  border-top: none;
 }
 
 ::-webkit-scrollbar {
