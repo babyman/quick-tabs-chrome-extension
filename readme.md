@@ -65,6 +65,7 @@ You can now change the search type for a single search, this can help if you hav
 Tab management commands all accept RegExp search queries.
 
 * `/close <query>` - search for and close tabs
+* `/dupes <query>` - list duplicate tabs (same URL, ignoring `#fragment`) and close them, keeping one copy of each page
 * `/merge <query>` - merge tabs into the current window
 * `/split <query>` - split tabs and move them into a new window
 * `/reload <query>` - reload all the tabs in the search result

@@ -1404,6 +1404,82 @@ CloseTabsCmd.prototype.run = function(query, onComplete) {
 
 
 /**
+ * Duplicate tabs (/dupes), see #207
+ * =============================================================================================================================================================
+ */
+
+function DuplicateTabsCmd() {
+}
+
+DuplicateTabsCmd.prototype = Object.create(AbstractCommand.prototype);
+
+/**
+ * Pages are compared without their #fragment. Of each set of duplicates one tab is kept: a pinned tab if there is one,
+ * then the current tab, then the most recently used one. The tabs returned are the extra copies, pinned tabs are never
+ * returned. An optional query limits the result to pages whose title or URL contains it.
+ */
+DuplicateTabsCmd.prototype.findDuplicates = function(allTabs, currentTab, query) {
+  let mru = {};
+  bgTabs.forEach(function(t, i) {
+    mru[t.id] = i;
+  });
+  let rank = function(t) {
+    if (t.pinned) return -2;
+    if (currentTab && t.id === currentTab.id) return -1;
+    return t.id in mru ? mru[t.id] : Number.MAX_SAFE_INTEGER;
+  };
+
+  let groups = {};
+  allTabs.forEach(function(t) {
+    let url = (t.url || t.pendingUrl || "").split("#")[0];
+    if (url) {
+      (groups[url] = groups[url] || []).push(t);
+    }
+  });
+
+  let q = (query || "").trim().toLowerCase();
+  let result = [];
+  Object.keys(groups).forEach(function(url) {
+    let group = groups[url];
+    if (group.length < 2) return;
+    if (q && !group.some(function(t) {
+      return (t.title || "").toLowerCase().includes(q) || url.toLowerCase().includes(q);
+    })) return;
+    group.sort(function(a, b) {
+      return rank(a) - rank(b);
+    });
+    group.slice(1).forEach(function(t) {
+      if (!t.pinned) {
+        result.push(t);
+      }
+    });
+  });
+  return result;
+};
+
+DuplicateTabsCmd.prototype.run = function(query, onComplete) {
+  let that = this;
+  chrome.tabs.query({}, function(allTabs) {
+    chrome.tabs.query({currentWindow: true, active: true}, function(active) {
+      let dupes = that.findDuplicates(allTabs, active[0], query);
+      onComplete(
+          that.buildResult(dupes,
+              [{
+                name: dupes.length ? "Close " + dupes.length + (dupes.length === 1 ? " duplicate tab" : " duplicate tabs") : "No duplicate tabs",
+                description: "Keeps one copy of each page: a pinned copy, else the current tab, else the most recently used",
+                exec: function() {
+                  closeTabs(dupes.map(function(t) {
+                    return t.id;
+                  }));
+                }
+              }])
+      );
+    });
+  });
+};
+
+
+/**
  * Merge tabs
  * =============================================================================================================================================================
  */
@@ -1738,6 +1814,7 @@ let commands = {
   "/reload": new ReloadTabsCmd(),
   "/mute": new MuteTabsCmd(),
   "/unmute": new UnmuteTabsCmd(),
+  "/dupes": new DuplicateTabsCmd(),
 };
 
 /**
