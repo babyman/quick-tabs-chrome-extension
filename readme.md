@@ -65,6 +65,7 @@ You can now change the search type for a single search, this can help if you hav
 Tab management commands all accept RegExp search queries.
 
 * `/close <query>` - search for and close tabs
+* `/new` (or `/empty`) - list new tab pages and blank tabs, with an action to close them all. While any are open, a bar under the search box shows how many, with a "Close all" button
 * `/merge <query>` - merge tabs into the current window
 * `/split <query>` - split tabs and move them into a new window
 * `/reload <query>` - reload all the tabs in the search result

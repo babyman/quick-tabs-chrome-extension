@@ -48,6 +48,60 @@ body {
   margin: 0;
 }
 
+/* colours use the --qt-* variables when a theme defines them */
+/* search box and empty tabs bar stay at the top while the list scrolls */
+.qs_wrapper {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--qt-bg, #ffffff);
+}
+
+/* bar under the search box while new tabs / blank pages are open */
+.empty-tabs-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px 5px 14px;
+  font-size: 12px;
+  color: var(--qt-muted, #455a64);
+  background: var(--qt-separator-bg, #f1f1f1);
+  border-bottom: 1px solid var(--qt-border, rgba(0, 0, 0, 0.07));
+}
+
+.empty-tabs-bar[hidden] {
+  display: none;
+}
+
+.empty-tabs-bar span {
+  flex: 1;
+}
+
+.empty-tabs-bar button {
+  font: inherit;
+  padding: 3px 10px;
+  border: 1px solid var(--qt-border, rgba(0, 0, 0, 0.07));
+  border-radius: 4px;
+  color: var(--qt-fg, #212121);
+  background: var(--qt-bg, #ffffff);
+  cursor: pointer;
+}
+
+.empty-tabs-bar button:hover {
+  background: var(--qt-hover, #e8e8e8);
+}
+
+#empty-tabs-close {
+  border-color: transparent;
+  color: var(--qt-accent-fg, #ffffff);
+  background: var(--qt-accent, #4285f4);
+}
+
+#empty-tabs-close:hover {
+  filter: brightness(1.08);
+  background: var(--qt-accent, #4285f4);
+}
+
 .noresult {
   text-align: center;
   padding: 25px;
