@@ -224,7 +224,7 @@ var debouncedSaveTabsOrder = Utils.debounce(saveTabsOrder, 10_000);
  */
 function updateTabOrder(tabId) {
   // Don't update when returning to same tab: e.g. when closing extension popups, developer tools, ...
-  if (tabId === tabs[0].id && !tabOrderUpdateFunction) {
+  if (tabs.length && tabId === tabs[0].id && !tabOrderUpdateFunction) {
     // log("New Tab is already current tab (1st in list): newTabId = ", tabId ," currentTabId = ", tabs[0].id);
     return
   }
@@ -325,6 +325,9 @@ function recordTabsRemoved(tabIds, callback) {
       var tab = tabs[idx];
       addClosedTab(tab);
       tabs.splice(idx, 1);
+      if (activeTabsIndex >= tabs.length) { // keep the prev/next pointer inside the list
+        activeTabsIndex = Math.max(0, tabs.length - 1);
+      }
       updateBadgeText();
     } else {
       log("recordTabsRemoved, failed to remove tab", tabId, ", tab not found in open tab list ", tabs);
@@ -459,7 +462,7 @@ async function init() {
   // attach an event handler to capture tabs as they are closed
   chrome.tabs.onRemoved.addListener(function(tabId) {
     recordTabsRemoved([tabId], null);
-    if (Config.get(JUMP_TO_LATEST_TAB_ON_CLOSE)) {
+    if (Config.get(JUMP_TO_LATEST_TAB_ON_CLOSE) && tabs[activeTabsIndex]) {
       switchTabs(tabs[activeTabsIndex].id); // jump to latest = tabs[0]
     }
   });
@@ -492,8 +495,11 @@ async function init() {
 
   chrome.tabs.onUpdated.addListener(function(tabId, changeInfo, tab) {
 //    log('onUpdated tab', tab.id, tabId);
-    tabs[indexOfTab(tabId)] = tab;
-    updateBadgeText();
+    var idx = indexOfTab(tabId);
+    if (idx >= 0) { // tabs that are not tracked (e.g. dev tools) must not be written to tabs[-1]
+      tabs[idx] = tab;
+      updateBadgeText();
+    }
   });
 
   chrome.tabs.onActivated.addListener(function(info) {
@@ -504,7 +510,10 @@ async function init() {
   chrome.tabs.onReplaced.addListener(function(addedTabId, removedTabId) {
     // log('onReplaced', 'addedTabId:', addedTabId, 'removedTabId:', removedTabId);
     chrome.tabs.get(addedTabId, function(tab) {
-      tabs[indexOfTab(removedTabId)] = tab;
+      var idx = indexOfTab(removedTabId);
+      if (idx >= 0) {
+        tabs[idx] = tab;
+      }
     })
   });
 
@@ -537,8 +546,10 @@ async function init() {
             chrome.tabs.query({active: true, currentWindow: true}, function(t) {
               var activeTab = t[0];
               if (activeTab && activeTab.id === tabs[activeTabsIndex].id) {
-                switchTabs(tabs[activeTabsIndex + 1].id); // jump to previous = tabs[1]
-                activeTabsIndex++;
+                if (activeTabsIndex + 1 < tabs.length) { // stop at the oldest tab instead of throwing
+                  switchTabs(tabs[activeTabsIndex + 1].id); // jump to previous = tabs[1]
+                  activeTabsIndex++;
+                }
               } else {
                 // since the user has some other tab active and not the latest, first jump back to it
                 switchTabs(tabs[activeTabsIndex].id); // jump to latest = tabs[0]

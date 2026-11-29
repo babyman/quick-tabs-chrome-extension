@@ -225,7 +225,12 @@ function focusNext(skip) {
 window.addEventListener('blur', function() {
   // log("lost focus");
   if (!Config.get(INCLUDE_DEV_TOOLS)) { // to be able to inspect popup set the already existing flag to keep it open onblur
-    closeWindow(); // ensure popup closes when switching to other window (including non-chrome) so hotkeys keep working
+    // some browsers (Brave, see #391) send a spurious blur while the popup opens, so check again after a short delay
+    setTimeout(function() {
+      if (!document.hasFocus()) {
+        closeWindow(); // ensure popup closes when switching to other window (including non-chrome) so hotkeys keep working
+      }
+    }, 150);
   }
 });
 
@@ -718,13 +723,12 @@ function encodeHTMLSource(str) {
 
 /**
  *
- *  Strips HTML tags and pre/post marks from given text. Used to remove these from tooltip text.
+ *  Strips the highlight pre/post marks from given text. Used for the tooltip text, which the template escapes.
+ *  The title is plain text from the page, so it is never parsed as HTML here.
  *
  */
 function stripTitle(str) {
-  str = $('<div/>').html(str).text();
-  str = str.replace(/(?:[\v]|[\b])/g, '');
-  return str;
+  return str ? str.replace(/(?:[\v]|[\b])/g, '') : str;
 }
 
 function tabImage(tab) {
@@ -894,7 +898,12 @@ AbstractSearch.prototype.searchHistory = function(searchStr, since) {
    * compile the history filter regexp
    */
   var filterString = Config.get(HISTORY_FILTER).trim();
-  var filterRegEx = filterString.length > 0 ? new RegExp(filterString) : null;
+  var filterRegEx = null;
+  try {
+    filterRegEx = filterString.length > 0 ? new RegExp(filterString) : null;
+  } catch (e) {
+    log("ignoring invalid history filter", filterString, e);
+  }
 
   /**
    * test each url against a regular expression to see if it should be included in the history search
@@ -1076,7 +1085,13 @@ RegExSearch.prototype.highlightSearch = function(result) {
 
 RegExSearch.prototype.searchTabArray = function(query, tabs) {
   var that = this;
-  var search = new RegExp(query.trim(), 'i');
+  var search;
+  try {
+    search = new RegExp(query.trim(), 'i');
+  } catch (e) {
+    // the pattern is incomplete while the user types (e.g. "/regex foo("), match it as plain text until it is valid
+    search = new RegExp(query.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+  }
   return tabs.map(function(tab) {
     var highlightedTitle = that.highlightSearch(search.exec(tab.title));
     var highlightedUrl = (Config.get(SHOW_URLS) || Config.get(SEARCH_URLS)) && that.highlightSearch(search.exec(tab.url));
@@ -1419,50 +1434,58 @@ MergeTabsCmd.prototype.run = function(query, onComplete) {
   let tabStr = this.tabStr;
 
   chrome.windows.getCurrent(function(currentWindow) {
+    // only merge from normal browser windows like this one, app and popup windows were opened that way on purpose (#386)
+    chrome.windows.getAll({windowTypes: ['normal']}, function(normalWindows) {
+      let mergeable = normalWindows.filter(function(w) {
+        return w.id !== currentWindow.id && w.incognito === currentWindow.incognito;
+      }).map(function(w) {
+        return w.id;
+      });
 
-    let filtered = tabs.filter(function(t) {
-      return t.windowId !== currentWindow.id;
-    });
+      let filtered = tabs.filter(function(t) {
+        return mergeable.includes(t.windowId);
+      });
 
-    searchResults.allTabs = filtered;
-    searchResults.closedTabs = [];
-    searchResults.bookmarks = [];
-    searchResults.history = [];
+      searchResults.allTabs = filtered;
+      searchResults.closedTabs = [];
+      searchResults.bookmarks = [];
+      searchResults.history = [];
 
-    searchResults.actions = [{
-      name: "Merge " + tabStr(filtered.length),
-      description: "Merge all the displayed tabs into this window",
-      exec: function() {
-        let tabIds = filtered.map(function(t) {
-          return t.id
-        });
-        chrome.tabs.move(tabIds, {
-          windowId: currentWindow.id,
-          index: -1
-        });
-      }
-    }, {
-      name: "Merge All Tabs",
-      description: "Add ALL tabs into this window",
-      exec: function() {
-        chrome.windows.getAll({populate: true}, function(windows) {
-          for (let otherWindow of windows) {
-            if (otherWindow.id !== currentWindow.id) {
-              let tabIds = otherWindow.tabs.map(function(t) {
-                return t.id;
-              });
-              chrome.tabs.move(tabIds, {
-                windowId: currentWindow.id,
-                index: -1
-              });
+      searchResults.actions = [{
+        name: "Merge " + tabStr(filtered.length),
+        description: "Merge all the displayed tabs into this window",
+        exec: function() {
+          let tabIds = filtered.map(function(t) {
+            return t.id
+          });
+          chrome.tabs.move(tabIds, {
+            windowId: currentWindow.id,
+            index: -1
+          });
+        }
+      }, {
+        name: "Merge All Tabs",
+        description: "Add ALL tabs into this window",
+        exec: function() {
+          chrome.windows.getAll({populate: true, windowTypes: ['normal']}, function(windows) {
+            for (let otherWindow of windows) {
+              if (mergeable.includes(otherWindow.id)) {
+                let tabIds = otherWindow.tabs.map(function(t) {
+                  return t.id;
+                });
+                chrome.tabs.move(tabIds, {
+                  windowId: currentWindow.id,
+                  index: -1
+                });
+              }
             }
-          }
-        });
-      }
-    }];
+          });
+        }
+      }];
 
-    // return the search result
-    onComplete(searchResults);
+      // return the search result
+      onComplete(searchResults);
+    });
   });
 };
 
