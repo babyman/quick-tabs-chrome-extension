@@ -239,6 +239,12 @@ img[src$="history.png"] {
   filter: var(--qt-icon-filter);
 }
 
+/* monochrome icons turn white on the highlighted row so they stay visible on the accent colour */
+.withfocus img[src$="noisy.png"],
+.withfocus img[src$="history.png"] {
+  filter: brightness(0) invert(1);
+}
+
 div.hideicon img {
   display: none;
 }
