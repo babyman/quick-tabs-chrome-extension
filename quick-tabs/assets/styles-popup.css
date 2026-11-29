@@ -92,6 +92,61 @@ body {
   background-size: 14px 14px;
 }
 
+/* search box, then the clear/options buttons on its right; anything else in the wrapper goes on its own row below */
+.qs_wrapper {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.qs_wrapper > .qs_input {
+  order: 1;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.qs_wrapper > .qs_actions {
+  order: 2;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px 0 2px;
+  border-bottom: 1px solid var(--qt-border);
+  background: var(--qt-bg);
+}
+
+.qs_wrapper > :not(.qs_input):not(.qs_actions) {
+  order: 3;
+  flex-basis: 100%;
+}
+
+.qs_wrapper:has(.qs_input:focus) > .qs_actions {
+  border-bottom-color: var(--qt-accent);
+  box-shadow: inset 0 -1px 0 var(--qt-accent);
+}
+
+.qs_button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  color: var(--qt-muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.qs_button[hidden] {
+  display: none;
+}
+
+.qs_button:hover {
+  color: var(--qt-fg);
+  background: var(--qt-hover);
+}
+
 .qs_input::placeholder {
   color: var(--qt-muted);
 }
