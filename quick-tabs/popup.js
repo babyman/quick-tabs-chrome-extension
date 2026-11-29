@@ -40,6 +40,7 @@ if (getUrlParameter('firstRun') === 'true') {
 }
 
 let bgTabs = await bg('getTabs') || [];
+let currentWindowId = (await chrome.windows.getCurrent()).id;
 let bgClosedTabs = await bg('getClosedTabs') || [];
 let bgBookmarks = await bg('getBookmarks') || [];
 
@@ -515,6 +516,33 @@ function renderTabsExceptCurrent(params, delay) {
 }
 
 /**
+ * Order the tabs window by window (current window first, the others in the order they first appear) and give
+ * the first tab of each window a header for the template, see #368. The order within a window is kept.
+ */
+function groupTabsByWindow(tabs) {
+  let order = [];
+  let byWindow = {};
+  tabs.forEach(function(t) {
+    if (!byWindow[t.windowId]) {
+      byWindow[t.windowId] = [];
+      order.push(t.windowId);
+    }
+    byWindow[t.windowId].push(t);
+  });
+  let current = order.indexOf(currentWindowId);
+  if (current > 0) {
+    order.unshift(order.splice(current, 1)[0]);
+  }
+  let other = 1;
+  return order.reduce(function(result, windowId) {
+    let group = byWindow[windowId];
+    let name = windowId === currentWindowId ? "This window" : "Window " + (++other);
+    group[0].windowHeader = name + " \u00b7 " + group.length + (group.length === 1 ? " tab" : " tabs");
+    return result.concat(group);
+  }, []);
+}
+
+/**
  * sort out the tabs and execute the popup template rendering.
  *
  * @param params an object that contains the various tab lists to be rendered
@@ -544,10 +572,15 @@ function renderTabs(params, delay, currentTab) {
         wins.push(obj.windowId)
       }
       obj.winInfo = 'window-' + index;
+      obj.windowHeader = null;
       result.push(obj);
     }
     return result;
   }, []);
+
+  if (Config.get(GROUP_TABS_BY_WINDOW) && wins.length > 1) {
+    allTabs = groupTabsByWindow(allTabs);
+  }
 
   var closedTabs = (params.closedTabs || []).map(function(obj) {
     obj.templateTabImage = tabImage(obj);
