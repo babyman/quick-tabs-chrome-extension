@@ -36,6 +36,11 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 <div id="tools" class="tools"></div>
 <div class="qs_wrapper">
   <input type="text" name="search" value="" class ="qs_input" id="searchbox" placeholder="Search (add spaces to include bookmarks or history)" autocomplete="off" tabindex="1" autofocus/>
+  <div id="empty-tabs-bar" class="empty-tabs-bar" hidden>
+    <span id="empty-tabs-count"></span>
+    <button type="button" id="empty-tabs-show" tabindex="-1" title="List them (/new)">Show</button>
+    <button type="button" id="empty-tabs-close" tabindex="-1" title="Close every new tab and blank page">Close all</button>
+  </div>
 </div>
 <div class="content" tabindex="2">
   <div id="content-list">

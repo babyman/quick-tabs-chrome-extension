@@ -151,6 +151,50 @@ function closeTabs(tabIds) {
     $("#" + tabId).fadeOut("fast").remove();
   }
   $('.closed').remove();
+  bgTabs = bgTabs.filter(function(t) {
+    return !tabIds.includes(t.id);
+  });
+  updateEmptyTabsBar(bgTabs);
+}
+
+/**
+ * New tab pages and blank pages across Chromium browsers. Brave and Opera report chrome://newtab/ too,
+ * a tab that is still loading only has pendingUrl set.
+ */
+const EMPTY_TAB_URL = /^(?:(?:chrome|edge|brave|opera|vivaldi):\/\/(?:newtab|new-tab-page|startpage|vivaldi-webui\/startpage)\b|chrome-search:\/\/local-ntp|about:(?:blank|newtab|home)$)/i;
+
+function isEmptyTab(tab) {
+  let url = tab.url || tab.pendingUrl || "";
+  return !tab.pinned && (url === "" || EMPTY_TAB_URL.test(url));
+}
+
+function emptyTabs(tabs) {
+  return (tabs || []).filter(isEmptyTab);
+}
+
+/**
+ * Show the "N empty tabs - Close all" bar under the search box while any new tab / blank page is open.
+ */
+function updateEmptyTabsBar(tabs) {
+  let empty = emptyTabs(tabs);
+  let bar = document.getElementById("empty-tabs-bar");
+  if (!bar) {
+    return;
+  }
+  bar.hidden = empty.length === 0;
+  document.getElementById("empty-tabs-count").textContent =
+      empty.length + (empty.length === 1 ? " empty tab" : " empty tabs");
+}
+
+function closeEmptyTabs() {
+  chrome.tabs.query({}, function(all) {
+    let ids = emptyTabs(all).map(function(t) {
+      return t.id;
+    });
+    if (ids.length) {
+      closeTabs(ids);
+    }
+  });
 }
 
 function removeBookmark(bookmarkId) {
@@ -406,6 +450,16 @@ $(document).ready(async function() {
     }
   });
 
+  // empty tabs bar: list them with /new, or close them all in one click
+  $('#empty-tabs-show').on('click', function() {
+    $("#searchbox").val("/new").focus().trigger('keyup');
+  });
+  $('#empty-tabs-close').on('click', function() {
+    closeEmptyTabs();
+    $("#searchbox").focus();
+  });
+  chrome.tabs.query({}, updateEmptyTabsBar);
+
   /**
    * Try to fetch the last search string.
    * If present, use it to render only matched tabs list
@@ -459,6 +513,7 @@ function drawCurrentTabs() {
 
     // assign the cleaned tabs list back to background.js
     bgTabs = compareTabArrays(bgTabs, queryResultTabs);
+    updateEmptyTabsBar(queryResultTabs);
 
     // find the current tab so that it can be excluded on the initial tab list rendering
     chrome.tabs.query({currentWindow: true, active: true}, function(tab) {
@@ -1310,6 +1365,36 @@ PinnedTabSearchCmd.prototype.run = function(query, onComplete) {
 
 
 /**
+ * New tab pages and blank pages (/new), with an action to close them all
+ * =============================================================================================================================================================
+ */
+
+function EmptyTabsCmd() {
+}
+
+EmptyTabsCmd.prototype = Object.create(AbstractCommand.prototype);
+
+EmptyTabsCmd.prototype.run = function(query, onComplete) {
+  let that = this;
+  chrome.tabs.query({}, function(all) {
+    let empty = emptyTabs(all);
+    onComplete(
+        that.buildResult(empty,
+            [{
+              name: empty.length ? "Close " + empty.length + (empty.length === 1 ? " empty tab" : " empty tabs") : "No empty tabs open",
+              description: "Close every new tab and blank page in all windows (pinned tabs are kept)",
+              exec: function() {
+                closeTabs(empty.map(function(t) {
+                  return t.id;
+                }));
+              }
+            }])
+    );
+  });
+};
+
+
+/**
  * Fuzzy search
  * =============================================================================================================================================================
  */
@@ -1726,6 +1811,8 @@ let commands = {
   "/h": new HistorySearchCmd(),
   "/w": new WindowSearchCmd(),
   "/p": new PinnedTabSearchCmd(),
+  "/new": new EmptyTabsCmd(),
+  "/empty": new EmptyTabsCmd(),
 
   "/fuzzy": new FuzzySearchCmd(),
   "/fuse": new FuseSearchCmd(),
