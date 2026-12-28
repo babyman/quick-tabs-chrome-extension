@@ -35,6 +35,11 @@ async function bg(name, arg) {
 
 await Config.init();
 
+const isWindowed = getUrlParameter('windowed') === 'true';
+if (isWindowed) {
+  document.body.classList.add('windowed');
+}
+
 if (getUrlParameter('firstRun') === 'true') {
   await chrome.runtime.sendMessage({ firstRun: true });
 }
@@ -172,6 +177,12 @@ function scrollToFocus() {
 
   // make sure we have an element to scroll to
   if (element.length > 0) {
+    if (isWindowed) {
+      // here .content scrolls, not the document, so window.scroll() has no effect
+      element[0].scrollIntoView({block: 'nearest'});
+      return;
+    }
+
     const offset = element.offset().top;
     const elementHeight = element.outerHeight(true) * 2;
 
@@ -394,6 +405,20 @@ $(document).ready(async function() {
   $(document).on('keydown.esc', function() {
     return closeWindow();
   });
+
+  // The shortcut that opened the window also closes it. The browser may deliver
+  // the keystroke to this page instead of the command handler, so match it here too.
+  if (isWindowed) {
+    chrome.commands.getAll(function(commands) {
+      const command = commands.find(c => c.name === 'open-centered-popup');
+      document.addEventListener('keydown', function(e) {
+        if (CenteredWindow.matchesShortcut(e, command && command.shortcut)) {
+          e.preventDefault();
+          closeWindow();
+        }
+      });
+    });
+  }
 
   $('#searchbox').on({
     'keyup': function() {

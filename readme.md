@@ -28,6 +28,7 @@ Visit the [Quick Tabs](https://chromewebstore.google.com/detail/quick-tabs/jnjfe
   * Select next tab without loading the popup window (unmapped by default)
   * IMPORTANT the 'next tab' shortcut is only available for a second or so (while the badge text is orange) before the current tab is moved to the top of the MRU list.
   * Duplicate the current tab without (unmapped by default)
+* Centered window: bind a key to "Open Quick Tabs in a centered window" in chrome://extensions/shortcuts and the tab list opens in a floating window over the current one. The same key, Esc or a click elsewhere closes it (unmapped by default)
 * Tab list popup shortcut keys:
   * Select previous tab (same as Chrome keyboard shortcut or up arrow)
   * Select next tab (same as Chrome keyboard shortcut or down arrow)
